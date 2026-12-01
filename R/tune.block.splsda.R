@@ -342,6 +342,15 @@ tune.block.splsda <-
         #if (any(is.null(aa) | aa == 1 | !is.numeric(aa)))
         #stop("Each entry of 'test.keepX' must be a numeric vector with more than two values", call. = FALSE)
         
+        if (length(unique(names(test.keepX))) != length(test.keepX) ||
+            anyNA(match(names(test.keepX), names(X))))
+          stop(
+            "Each entry of 'test.keepX' must have a unique name corresponding to a block of 'X'",
+            call. = FALSE
+          )
+        
+        # match test.keepX to the blocks of X by name, as block.splsda does for keepX
+        test.keepX = test.keepX[names(X)]
       }
       
       l = sapply(test.keepX, length)

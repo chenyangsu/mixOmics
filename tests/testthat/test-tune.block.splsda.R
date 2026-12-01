@@ -206,3 +206,35 @@ test_that("tune.block.splsda works when test.keepX = NULL and gives same result 
   # check results match
   expect_equal(tune_res$error.rate$mrna[1,1], perf_res$error.rate$mrna[1,1])
 })
+
+test_that("tune.block.splsda matches test.keepX to the blocks of X by name (#372)", code = {
+  
+  data("breast.TCGA")
+  X <- list(
+    mirna = breast.TCGA$data.train$mirna,
+    mrna = breast.TCGA$data.train$mrna
+  )
+  set.seed(100)
+  subset <- mixOmics:::stratified.subsampling(breast.TCGA$data.train$subtype, folds = 4)[[1]][[1]]
+  X <- lapply(X, function(omic) omic[subset,])
+  Y <- breast.TCGA$data.train$subtype[subset]
+  
+  same.order <- list(mirna = c(5, 10), mrna = c(25, 50))
+  other.order <- list(mrna = c(25, 50), mirna = c(5, 10))
+  
+  tune_same <- tune.block.splsda(X, Y, ncomp = 1, test.keepX = same.order,
+                                 design = "null", folds = 3, nrepeat = 1, seed = 42)
+  tune_other <- tune.block.splsda(X, Y, ncomp = 1, test.keepX = other.order,
+                                  design = "null", folds = 3, nrepeat = 1, seed = 42)
+  
+  expect_true(tune_other$choice.keepX$mirna %in% c(5, 10))
+  expect_true(tune_other$choice.keepX$mrna %in% c(25, 50))
+  expect_equal(tune_other$choice.keepX, tune_same$choice.keepX)
+  expect_equal(tune_other$error.rate, tune_same$error.rate)
+  
+  expect_error(
+    tune.block.splsda(X, Y, ncomp = 1, test.keepX = list(mirna = c(5, 10), protein = c(25, 50)),
+                      design = "null", folds = 3, nrepeat = 1, seed = 42),
+    "unique name corresponding to a block of 'X'"
+  )
+})

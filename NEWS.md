@@ -1,3 +1,11 @@
+## version 6.40.0
+
+Bioconductor 3.25.
+
+### bug fixes
+
+* `tune.block.splsda` matches `test.keepX` to the blocks of `X` by name, so `choice.keepX` is right when the two lists are in a different order (#372)
+
 ## version 6.38.0
 
 Bioconductor 3.24, November 2026.
